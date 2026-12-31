@@ -7,6 +7,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
@@ -41,8 +42,14 @@ public class JwtConfig {
 
   @Bean
   public JwtDecoder jwtDecoder(SecretKey jwtSecretKey) {
-    return NimbusJwtDecoder
+    NimbusJwtDecoder decoder = NimbusJwtDecoder
       .withSecretKey(jwtSecretKey)
       .build();
+
+    decoder.setJwtValidator(
+      JwtValidators.createDefaultWithIssuer("billtracker-identity-service")
+    );
+
+    return decoder;
   }
 }
